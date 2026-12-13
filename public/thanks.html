@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/style.css"><title>You're in. One Nation Prays</title><meta name="robots" content="noindex"></head><body>
+<header class="top"><div class="wrap"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 32a16 16 0 0 1 32 0z" fill="#C9A24B"/><path d="M4 36h40" stroke="#C9A24B" stroke-width="2.5" stroke-linecap="round"/><g stroke="#C9A24B" stroke-width="2.5" stroke-linecap="round"><path d="M24 6v6"/><path d="M10 14l4 4"/><path d="M38 14l-4 4"/><path d="M4 26h5"/><path d="M44 26h-5"/></g></svg><a class="brand" href="/">ONE NATION PRAYS</a></div></header>
+<div class="hero" style="padding:56px 0"><div class="wrap">
+<div class="eyebrow">Pledge received</div>
+<h1 style="font-size:clamp(44px,8vw,80px)">You're in<span id="nm"></span>.</h1>
+<p class="lead">Pray on Sunday, January 3, 2027, at noon ET or any time that day. Check your email for a confirmation.</p>
+</div></div>
+<div class="wrap" style="padding-top:8px;padding-bottom:48px">
+<div class="panel"><h2>Invite one person</h2>
+<p>The most helpful thing you can do now is ask a friend, a family member, or your church to join you.</p>
+<div class="linkbox"><input type="text" id="lnk" readonly><button class="btn" id="copy" type="button">Copy link</button></div>
+<div class="share">
+<a class="btn ghost" id="sms" style="color:var(--deep);border-color:var(--deep)">Text</a>
+<a class="btn ghost" id="mail" style="color:var(--deep);border-color:var(--deep)">Email</a>
+<a class="btn ghost" id="wa" target="_blank" rel="noopener" style="color:var(--deep);border-color:var(--deep)">WhatsApp</a>
+<a class="btn ghost" id="fb" target="_blank" rel="noopener" style="color:var(--deep);border-color:var(--deep)">Facebook</a>
+<button class="btn ghost" id="native" type="button" style="display:none;color:var(--deep);border-color:var(--deep)">More…</button>
+</div>
+<p><span class="big" id="refn">0</span> people have joined through your link.</p></div>
+<div class="panel" id="repsPanel" style="display:none"><h2>Pray for your members of Congress by name</h2><ul id="reps"></ul>
+<p style="font-size:13px;color:#5b6573">Matched to your ZIP code. A ZIP can span more than one district, and the new Congress is sworn in January 3, so a few seats may change.</p></div>
+</div>
+<footer><div class="wrap">{{LLC_NAME}} · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></div></footer>
+<script>
+(function(){
+  var c=(new URLSearchParams(location.search).get("c")||"").toUpperCase();
+  if(!/^[A-HJKMNP-Z2-9]{6}$/.test(c)){location.replace("/");return}
+  var url=location.origin+"/?ref="+c;
+  var msg="I just pledged to pray for our country on Sunday, January 3, 2027, the day the new Congress is sworn in. All faiths welcome, nonpartisan. Will you join me? ";
+  document.getElementById("lnk").value=url;
+  var enc=encodeURIComponent;
+  document.getElementById("sms").href="sms:?&body="+enc(msg+url);
+  document.getElementById("mail").href="mailto:?subject="+enc("Will you pray with me on January 3?")+"&body="+enc("Hi,\n\n"+msg+"\n\n"+url+"\n\nIt takes a minute to sign up, and we'll all pray at noon ET.\n");
+  document.getElementById("wa").href="https://wa.me/?text="+enc(msg+url);
+  document.getElementById("fb").href="https://www.facebook.com/sharer/sharer.php?u="+enc(url);
+  document.getElementById("copy").onclick=function(){var i=document.getElementById("lnk");i.select();(navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).catch(function(){document.execCommand("copy")});this.textContent="Copied"};
+  if(navigator.share){var n=document.getElementById("native");n.style.display="";n.onclick=function(){navigator.share({title:"One Nation Prays",text:msg,url:url}).catch(function(){})}}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(m){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]})}
+  var tries=0;
+  function load(){
+    fetch("/api/me?c="+c).then(function(r){return r.json()}).then(function(d){
+      if(d.firstName)document.getElementById("nm").textContent=", "+d.firstName;
+      document.getElementById("refn").textContent=d.referrals||0;
+      if(d.reps&&d.reps.length){
+        document.getElementById("repsPanel").style.display="";
+        document.getElementById("reps").innerHTML=d.reps.map(function(r){return"<li>"+(r.chamber==="Senate"?"Sen. ":"Rep. ")+esc(r.name)+" ("+esc(r.state)+(r.district?"-"+esc(r.district):"")+")</li>"}).join("");
+      } else if(++tries<5)setTimeout(load,2500);
+    }).catch(function(){});
+  }
+  load();
+})();
+</script></body></html>

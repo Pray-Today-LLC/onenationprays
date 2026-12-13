@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/style.css">
+<title>One Nation Prays: Day One. January 3, 2027</title>
+<meta name="description" content="On Sunday, January 3, 2027, the day the new Congress convenes, pray for our country and its leaders. Nonpartisan. All faiths welcome.">
+<meta property="og:title" content="One Nation Prays: Day One"><meta property="og:description" content="Pledge to pray for our country on Sunday, January 3, 2027, when the new Congress convenes. Nonpartisan. All faiths welcome.">
+<meta property="og:type" content="website"><meta property="og:image" content="/og.png"><meta name="twitter:card" content="summary_large_image">
+</head><body>
+<header class="top"><div class="wrap"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 32a16 16 0 0 1 32 0z" fill="#C9A24B"/><path d="M4 36h40" stroke="#C9A24B" stroke-width="2.5" stroke-linecap="round"/><g stroke="#C9A24B" stroke-width="2.5" stroke-linecap="round"><path d="M24 6v6"/><path d="M10 14l4 4"/><path d="M38 14l-4 4"/><path d="M4 26h5"/><path d="M44 26h-5"/></g></svg><a class="brand" href="/">ONE NATION PRAYS</a></div></header>
+<div class="hero"><div class="wrap">
+<div class="eyebrow">Sunday, January 3, 2027 · Noon ET</div>
+<h1>Pray for our country.</h1>
+<p class="lead">On the day the new Congress is sworn in, join Americans everywhere in praying for the nation's health and strength, for wise and sound decisions by lawmakers of every party, and for continued blessings on our country.</p>
+<a class="btn" href="#pledge">Pledge to pray</a>
+<div class="counter" id="counter"></div>
+</div></div>
+<section><div class="wrap"><div class="cards">
+<div class="card"><h3>One day, one nation</h3><p>Pray at noon ET, or any time on January 3, at home, at church, or wherever you are.</p></div>
+<div class="card"><h3>All are welcome</h3><p>Christian-friendly and open to every faith and tradition. Pray in your own words. Nonpartisan, with no politics and no agenda.</p></div>
+<div class="card"><h3>Pray by name</h3><p>Enter your ZIP code and we'll show you your senators and representative, so you can pray for them by name.</p></div>
+</div></div></section>
+<section class="formsec" id="pledge"><div class="wrap">
+<h2>Pledge to pray</h2>
+<form class="pledge" id="f" novalidate>
+<label for="fn">First name</label><input id="fn" name="firstName" type="text" autocomplete="given-name" required>
+<label for="em">Email</label><input id="em" name="email" type="email" autocomplete="email" required>
+<label for="zp">ZIP code</label><input id="zp" name="zip" type="text" inputmode="numeric" maxlength="5" autocomplete="postal-code" required>
+<label for="ch">Your church or group <small>(optional)</small></label><input id="ch" name="church" type="text">
+<div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<label class="chk"><input type="checkbox" name="consent" id="consent" required><span>Email me pledge reminders: a confirmation, a week-ahead note, the morning of January 3, and a thank-you. Unsubscribe anytime. See our <a href="/privacy.html">Privacy Policy</a>.</span></label>
+<label class="chk"><input type="checkbox" name="updates" id="updates"><span>Also keep me posted on future prayer efforts. <small>(optional)</small></span></label>
+<button class="btn" type="submit" id="go" style="width:100%">Pledge to pray</button>
+<div class="err" id="err" role="alert"></div>
+</form></div></section>
+<section><div class="wrap"><h2 style="font-size:40px">Questions</h2>
+<details><summary>Is this political?</summary><p>No. It is nonpartisan. We pray for lawmakers of every party and take no position on policy, candidates, or legislation.</p></details>
+<details><summary>Do I need to be Christian?</summary><p>No. The campaign is Christian-friendly in tone, and people of every faith and tradition are welcome to pray in their own way.</p></details>
+<details><summary>What do you do with my email?</summary><p>We use it to send the reminders you asked for. We don't sell it or share it with campaigns or parties. Details are in the <a href="/privacy.html">Privacy Policy</a>.</p></details>
+<details><summary>Does it cost anything?</summary><p>No. It's free to join. We are not collecting donations.</p></details>
+<details><summary>Who is behind this?</summary><p>One Nation Prays is organized by {{LLC_NAME}}. It is not affiliated with Congress or any government body.</p></details>
+</div></section>
+<footer><div class="wrap">One Nation Prays: Day One · #OneNationPrays<br>{{LLC_NAME}} · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="mailto:{{CONTACT_EMAIL}}">Contact</a></div></footer>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search),ref=(q.get("ref")||"").toUpperCase();
+  if(!/^[A-HJKMNP-Z2-9]{6}$/.test(ref))ref="";
+  try{if(ref)sessionStorage.setItem("onp_ref",ref);else ref=sessionStorage.getItem("onp_ref")||""}catch(e){}
+  fetch("/api/count").then(function(r){return r.json()}).then(function(d){
+    if(d&&d.count>=25)document.getElementById("counter").innerHTML="<b>"+d.count.toLocaleString("en-US")+"</b> Americans have pledged to pray";
+  }).catch(function(){});
+  var f=document.getElementById("f"),err=document.getElementById("err"),go=document.getElementById("go");
+  f.addEventListener("submit",function(e){
+    e.preventDefault();err.textContent="";
+    var d=new FormData(f);
+    var body={firstName:d.get("firstName"),email:d.get("email"),zip:d.get("zip"),church:d.get("church"),website:d.get("website"),consent:document.getElementById("consent").checked,updates:document.getElementById("updates").checked,ref:ref};
+    go.disabled=true;go.textContent="Sending…";
+    fetch("/api/pledge",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)})
+      .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
+      .then(function(x){
+        if(x.ok&&x.j.code){location.href="/thanks.html?c="+encodeURIComponent(x.j.code);return}
+        err.textContent=(x.j&&x.j.error)||"Something went wrong. Please try again.";go.disabled=false;go.textContent="Pledge to pray";
+      }).catch(function(){err.textContent="Network error. Please try again.";go.disabled=false;go.textContent="Pledge to pray"});
+  });
+})();
+</script></body></html>
