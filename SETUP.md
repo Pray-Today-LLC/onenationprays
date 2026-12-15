@@ -52,3 +52,4 @@ The production deploy fails on purpose if LLC_NAME, CONTACT_EMAIL, MAILING_ADDRE
 - The representative lookup is a free ZIP-based service. A ZIP can span districts, so several representatives may be listed. It shows current members, and a new Congress is sworn in Jan 3.
 - The email list is capped by your Resend plan and the Netlify Free plan's 300 monthly credits. Move to Netlify Personal ($9/mo) if traffic is heavy.
 - Bounces and spam complaints are not yet fed back automatically. Check the Resend dashboard.
+- 
