@@ -49,7 +49,7 @@ await t("pledge + background reps + confirmation email", async () => {
   assert.equal(r.status, 200); assert.match(j.code, /^[A-HJKMNP-Z2-9]{6}$/); annCode = j.code;
   await Promise.all(pend);
   assert.equal(globalThis.__sent.length, 1);
-  assert.match(globalThis.__sent[0].html, /Jane Doe/);
+  assert.match(globalThis.__sent[0].html, /senate\.gov/);
   assert.match(globalThis.__sent[0].html, /Unsubscribe/);
   assert.ok(globalThis.__sent[0].headers["List-Unsubscribe"]);
 });
@@ -65,7 +65,7 @@ await t("referral attribution + personal counter", async () => {
   await post({ ...good, firstName: "Bad", email: "bad@example.com", ref: "ZZZZZZ" });
   await Promise.all(pend);
   const j = await (await get(me, "c=" + annCode)).json();
-  assert.equal(j.referrals, 2); assert.equal(j.firstName, "Ann"); assert.equal(j.reps.length, 3);
+  assert.equal(j.referrals, 2); assert.equal(j.firstName, "Ann"); assert.ok(!("reps" in j));
   assert.equal((await get(me, "c=nope")).status, 400);
 });
 await t("honeypot silently ignored", async () => {
@@ -118,7 +118,7 @@ await t("campaigns: windows, once-only, skip unsubscribed", async () => {
   globalThis.__sent.length = 0;
   const r2 = await runCampaigns();
   assert.equal(r2[0].id, "day-of");
-  assert.match(globalThis.__sent.find((m) => m.to === "ann@example.com").html, /Jane Doe/);
+  assert.match(globalThis.__sent.find((m) => m.to === "ann@example.com").html, /senate\.gov/);
   process.env.ONP_NOW = "2027-01-03T18:00:00Z"; // after noon ET window closes
   assert.deepEqual(await runCampaigns(), []);
 });

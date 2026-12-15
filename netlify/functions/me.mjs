@@ -11,5 +11,5 @@ export default async (req) => {
   const rec = await store("pledges").get(c.h, { type: "json" });
   if (!rec) return json({ error: "not_found" }, 404);
   const referrals = (await listKeys(store("idx"), `ref/${code}/`)).length;
-  return json({ firstName: rec.firstName, referrals, reps: rec.reps || null });
+  return json({ firstName: rec.firstName, referrals, state: rec.state || null });
 };

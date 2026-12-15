@@ -17,8 +17,10 @@
 <button class="btn ghost" id="native" type="button" style="display:none;color:var(--deep);border-color:var(--deep)">More…</button>
 </div>
 <p><span class="big" id="refn">0</span> people have joined through your link.</p></div>
-<div class="panel" id="repsPanel" style="display:none"><h2>Pray for your members of Congress by name</h2><ul id="reps"></ul>
-<p style="font-size:13px;color:#5b6573">Matched to your ZIP code. A ZIP can span more than one district, and the new Congress is sworn in January 3, so a few seats may change.</p></div>
+<div class="panel" id="repsPanel"><h2>Pray for your members of Congress</h2>
+<p>Look up the two senators and the representative who serve you, and pray for each of them by name. Both official lookups take about ten seconds.</p>
+<p><a class="btn" href="https://www.senate.gov/senators/senators-contact.htm" target="_blank" rel="noopener">Find your senators</a> <a class="btn" href="https://www.house.gov/representatives/find-your-representative" target="_blank" rel="noopener">Find your representative</a></p>
+<p style="font-size:13px;color:#5b6573">These are the official Senate and House sites. A new Congress is sworn in on January 3, so some seats will change hands that day. Please check again after January 3.</p></div>
 </div>
 <footer><div class="wrap">{{LLC_NAME}} · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></div></footer>
 <script>
@@ -36,15 +38,10 @@
   document.getElementById("copy").onclick=function(){var i=document.getElementById("lnk");i.select();(navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).catch(function(){document.execCommand("copy")});this.textContent="Copied"};
   if(navigator.share){var n=document.getElementById("native");n.style.display="";n.onclick=function(){navigator.share({title:"One Nation Prays",text:msg,url:url}).catch(function(){})}}
   function esc(s){return String(s).replace(/[&<>"']/g,function(m){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]})}
-  var tries=0;
   function load(){
     fetch("/api/me?c="+c).then(function(r){return r.json()}).then(function(d){
       if(d.firstName)document.getElementById("nm").textContent=", "+d.firstName;
       document.getElementById("refn").textContent=d.referrals||0;
-      if(d.reps&&d.reps.length){
-        document.getElementById("repsPanel").style.display="";
-        document.getElementById("reps").innerHTML=d.reps.map(function(r){return"<li>"+(r.chamber==="Senate"?"Sen. ":"Rep. ")+esc(r.name)+" ("+esc(r.state)+(r.district?"-"+esc(r.district):"")+")</li>"}).join("");
-      } else if(++tries<5)setTimeout(load,2500);
     }).catch(function(){});
   }
   load();
