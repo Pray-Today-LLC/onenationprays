@@ -4,7 +4,7 @@
 <script>
   window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
   plausible.init();
-  document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a,button");if(!a)return;var h=a.getAttribute("href")||"";var n=a.id==="copy"?"Copy invite link":a.id==="native"?"Share invite":/senate\.gov/.test(h)?"Lookup senators":/house\.gov/.test(h)?"Lookup representative":/facebook\.com|twitter\.com|x\.com|wa\.me|^sms:|^mailto:/.test(h)?"Share link":null;if(n)plausible(n)});
+  document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a,button");if(!a)return;var h=a.getAttribute("href")||"";var n=a.id==="copy"?"Copy invite link":a.id==="native"?"Share invite":/senate\.gov/.test(h)?"Lookup senators":/house\.gov/.test(h)?"Lookup representative":/facebook\.com|twitter\.com|x\.com|wa\.me|mail\.google\.com|outlook\.live\.com|^sms:|^mailto:/.test(h)?"Share link":null;if(n)plausible(n)});
 </script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/style.css"><title>You're in. One Nation Prays</title><meta name="robots" content="noindex"></head><body>
 <header class="top"><div class="wrap"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 32a16 16 0 0 1 32 0z" fill="#C9A24B"/><path d="M4 36h40" stroke="#C9A24B" stroke-width="2.5" stroke-linecap="round"/><g stroke="#C9A24B" stroke-width="2.5" stroke-linecap="round"><path d="M24 6v6"/><path d="M10 14l4 4"/><path d="M38 14l-4 4"/><path d="M4 26h5"/><path d="M44 26h-5"/></g></svg><a class="brand" href="/">ONE NATION PRAYS</a></div></header>
@@ -14,11 +14,13 @@
 <p class="lead">Pray on Sunday, January 3, 2027, at noon ET or any time that day. Check your email for a confirmation.</p>
 </div></div>
 <div class="wrap" style="padding-top:8px;padding-bottom:48px">
-<div class="panel"><h2>Invite one person</h2>
-<p>The most helpful thing you can do now is ask a friend, a family member, or your church to join you.</p>
+<div class="panel"><h2>Invite your people</h2>
+<p>The most helpful thing you can do now is bring others with you. Aim for five, ten, or more: send this one link to your family group chat, your friends, your church, or your whole contact list. Tip: when emailing many people, put their addresses on the Bcc line.</p>
 <div class="linkbox"><input type="text" id="lnk" readonly><button class="btn" id="copy" type="button">Copy link</button></div>
 <div class="share">
 <a class="btn ghost" id="sms" style="color:var(--deep);border-color:var(--deep)">Text</a>
+<a class="btn ghost" id="gmail" target="_blank" rel="noopener" style="color:var(--deep);border-color:var(--deep)">Gmail</a>
+<a class="btn ghost" id="outlook" target="_blank" rel="noopener" style="color:var(--deep);border-color:var(--deep)">Outlook</a>
 <a class="btn ghost" id="mail" style="color:var(--deep);border-color:var(--deep)">Email</a>
 <a class="btn ghost" id="wa" target="_blank" rel="noopener" style="color:var(--deep);border-color:var(--deep)">WhatsApp</a>
 <a class="btn ghost" id="fb" target="_blank" rel="noopener" style="color:var(--deep);border-color:var(--deep)">Facebook</a>
@@ -41,7 +43,12 @@
   document.getElementById("lnk").value=url;
   var enc=encodeURIComponent;
   document.getElementById("sms").href="sms:?&body="+enc(msg+url);
-  document.getElementById("mail").href="mailto:?subject="+enc("Will you pray with me on January 3?")+"&body="+enc("Hi,\n\n"+msg+"\n\n"+url+"\n\nIt takes a minute to sign up, and we'll all pray at noon ET.\n");
+  var subj="Will you pray with me on January 3?",body="Hi,\n\n"+msg+"\n\n"+url+"\n\nIt takes a minute to sign up, and we'll all pray at noon ET.\n";
+  document.getElementById("mail").href="mailto:?subject="+enc(subj)+"&body="+enc(body);
+  document.getElementById("gmail").href="https://mail.google.com/mail/?view=cm&fs=1&su="+enc(subj)+"&body="+enc(body);
+  document.getElementById("outlook").href="https://outlook.live.com/mail/0/deeplink/compose?subject="+enc(subj)+"&body="+enc(body);
+  var mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  if(mobile){document.getElementById("gmail").style.display="none";document.getElementById("outlook").style.display="none"}else{document.getElementById("sms").style.display="none";document.getElementById("mail").textContent="Other email"}
   document.getElementById("wa").href="https://wa.me/?text="+enc(msg+url);
   document.getElementById("fb").href="https://www.facebook.com/sharer/sharer.php?u="+enc(url);
   document.getElementById("copy").onclick=function(){var i=document.getElementById("lnk");i.select();(navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).catch(function(){document.execCommand("copy")});this.textContent="Copied"};
