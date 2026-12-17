@@ -18,9 +18,9 @@ export default async (req) => {
   const pledges = store("pledges");
   const keys = await listKeys(store("idx"), "all/");
   const recs = await pmap(keys, 20, (k) => pledges.get(k.slice(4), { type: "json" }));
-  const head = ["firstName", "email", "zip", "state", "church", "updates", "ref", "code", "createdAt", "unsubscribed"];
+  const head = ["firstName", "email", "zip", "state", "church", "reminders", "updates", "ref", "code", "createdAt", "unsubscribed"];
   const rows = recs.filter(Boolean).map((r) =>
-    [r.firstName, r.email, r.zip, r.state, r.church, r.updates, r.ref, r.code, r.createdAt, r.unsub].map(cell).join(",")
+    [r.firstName, r.email, r.zip, r.state, r.church, r.reminders !== false, r.updates, r.ref, r.code, r.createdAt, r.unsub].map(cell).join(",")
   );
   return new Response([head.join(","), ...rows].join("\n"), {
     headers: { "content-type": "text/csv", "content-disposition": 'attachment; filename="pledges.csv"', "cache-control": "no-store" },
