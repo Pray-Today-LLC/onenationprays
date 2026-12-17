@@ -31,13 +31,13 @@ export async function confirmEmail(h) {
   await send([
     message(rec, h, {
       subject: "You're in: pray with us on January 3",
-      heading: "Thank you for pledging",
+      heading: "Thank you for praying with us",
       bodyHtml:
         p(`Hi ${esc(rec.firstName)}, you're pledged to pray for our country on <strong>Sunday, January 3, 2027</strong>, the day the new Congress convenes at noon ET. Pray at noon ET or any time that day, in your own words and tradition.`) +
         repsBlock(rec) +
         p(`The most helpful thing you can do now is invite one friend or family member:`) +
         btn(url, "Share your link") + p(`<a href="${esc(url)}">${esc(url)}</a>`) +
-        p(`We'll send a few reminders (a week ahead, the morning of, and a thank-you). Unsubscribe anytime below.`),
+        p(rec.reminders === false ? `You chose not to receive reminders, so this is the only email we'll send about this campaign. Unsubscribe below if you'd like to be removed.` : `We'll send a few reminders (a week ahead, the morning of, and a thank-you). Unsubscribe anytime below.`),
       text: `You're pledged to pray for our country on Sunday, January 3, 2027, when the new Congress convenes at noon ET. Invite a friend: ${url}`,
     }),
   ]);
@@ -58,7 +58,6 @@ export default async (req, ctx) => {
   if (!firstName) return json({ error: "Please enter your first name." }, 400);
   if (!EMAIL_RE.test(email)) return json({ error: "Please enter a valid email address." }, 400);
   if (!/^\d{5}$/.test(zip)) return json({ error: "Please enter a 5-digit ZIP code." }, 400);
-  if (b.consent !== true) return json({ error: "Please check the box to receive pledge reminders." }, 400);
 
   const pledges = store("pledges"), codes = store("codes"), idx = store("idx"), rl = store("ratelimit");
 
@@ -78,6 +77,7 @@ export default async (req, ctx) => {
 
   const rec = {
     firstName, email, zip, church, code,
+    reminders: b.consent === true,
     updates: b.updates === true,
     ref, createdAt: now().toISOString(), unsub: false,
   };
