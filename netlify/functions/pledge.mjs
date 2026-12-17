@@ -61,11 +61,11 @@ export default async (req, ctx) => {
 
   const pledges = store("pledges"), codes = store("codes"), idx = store("idx"), rl = store("ratelimit");
 
-  // Simple per-IP limit: 10 pledges per hour
+  // Simple per-IP limit: 60 pledges per hour (high enough for a whole congregation on one church wifi network)
   const ip = ctx?.ip || req.headers.get("x-nf-client-connection-ip") || "unknown";
   const rk = `${ip}/${now().toISOString().slice(0, 13)}`;
   const used = Number((await rl.get(rk)) || 0);
-  if (used >= 10) return json({ error: "Too many pledges from this network. Please try again later." }, 429);
+  if (used >= 60) return json({ error: "Too many pledges from this network. Please try again later." }, 429);
   await rl.set(rk, used + 1);
 
   const h = hashEmail(email);
