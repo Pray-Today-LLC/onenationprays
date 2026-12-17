@@ -6,12 +6,14 @@ process.env.LLC_NAME = "Test LLC";
 process.env.MAILING_ADDRESS = "1 Main St, Omaha NE";
 process.env.ONP_NOW = "2026-12-10T15:00:00Z";
 
+import { store, listKeys } from "../lib/store.mjs";
 import assert from "node:assert/strict";
 import pledge, { enrich } from "../netlify/functions/pledge.mjs";
 import me from "../netlify/functions/me.mjs";
 import count from "../netlify/functions/count.mjs";
 import unsub from "../netlify/functions/unsubscribe.mjs";
 import exp from "../netlify/functions/export.mjs";
+import purge from "../netlify/functions/purge.mjs";
 import { buildDigest } from "../netlify/functions/digest.mjs";
 import { runCampaigns } from "../netlify/functions/campaign.mjs";
 import { unsubToken, hashEmail } from "../lib/util.mjs";
@@ -40,7 +42,6 @@ await t("validation", async () => {
   assert.equal((await post({ ...good, firstName: "" })).status, 400);
   assert.equal((await post({ ...good, email: "bad" })).status, 400);
   assert.equal((await post({ ...good, zip: "1234" })).status, 400);
-  assert.equal((await post({ ...good, consent: false })).status, 400);
   assert.equal((await pledge(new Request("http://x", { method: "GET" }), ctx)).status, 405);
 });
 let annCode;
@@ -97,6 +98,14 @@ await t("unsubscribe", async () => {
   assert.match(await (await get(unsub, "t=" + unsubToken(h))).text(), /unsubscribed/);
   assert.match(await (await get(unsub, "t=" + h + ".deadbeef")).text(), /t valid/);
 });
+await t("reminders opt-out: still pledges and gets one confirmation, no campaign emails", async () => {
+  globalThis.__sent.length = 0;
+  const r = await post({ firstName: "Opt", email: "optout@example.com", zip: "68102", consent: false }, { ip: "8.8.8.8", waitUntil: (p) => pend.push(p) });
+  assert.equal(r.status, 200);
+  await Promise.all(pend);
+  assert.equal(globalThis.__sent.length, 1);
+  assert.match(globalThis.__sent[0].html, /only email/);
+});
 await t("export requires key, escapes formulas", async () => {
   assert.equal((await get(exp, "key=wrong")).status, 404);
   await post({ ...good, firstName: "=HYPERLINK(1)", email: "evil@example.com" }, { ip: "7.7.7.7", waitUntil: (p) => pend.push(p) });
@@ -113,6 +122,7 @@ await t("campaigns: windows, once-only, skip unsubscribed", async () => {
   const n1 = globalThis.__sent.length;
   assert.equal(r1[0].id, "week-out"); assert.ok(n1 > 5);
   assert.ok(!globalThis.__sent.some((m) => m.to === "cy@example.com")); // unsubscribed
+  assert.ok(!globalThis.__sent.some((m) => m.to === "optout@example.com")); // opted out of reminders
   await runCampaigns(); assert.equal(globalThis.__sent.length, n1);      // idempotent
   process.env.ONP_NOW = "2027-01-03T14:00:00Z";
   globalThis.__sent.length = 0;
@@ -121,5 +131,22 @@ await t("campaigns: windows, once-only, skip unsubscribed", async () => {
   assert.match(globalThis.__sent.find((m) => m.to === "ann@example.com").html, /senate\.gov/);
   process.env.ONP_NOW = "2027-01-03T18:00:00Z"; // after noon ET window closes
   assert.deepEqual(await runCampaigns(), []);
+});
+await t("purge: key required, dry run, exact removal, count updates", async () => {
+  process.env.ONP_NOW = "2026-12-10T15:00:00Z";
+  assert.equal((await get(purge, "emails=ann@example.com")).status, 404);
+  const r1 = await post({ firstName: "Zed", email: "zed@example.com", zip: "68102", consent: true }, { ip: "7.7.7.7", waitUntil: (p) => pend.push(p) });
+  assert.equal(r1.status, 200);
+  await Promise.all(pend);
+  const c = async () => (await listKeys(store("idx"), "all/")).length;
+  const before = await c();
+  const dry = await get(purge, "key=adminkey123&emails=zed@example.com");
+  assert.match(await dry.text(), /DRY RUN/);
+  assert.equal(await c(), before);
+  assert.equal((await get(purge, "key=adminkey123&emails=*@example.com&confirm=yes")).status, 400);
+  const done = await get(purge, "key=adminkey123&emails=zed@example.com&confirm=yes");
+  assert.match(await done.text(), /Removed 1/);
+  assert.equal(await c(), before - 1);
+  assert.match(await (await get(purge, "key=adminkey123&emails=zed@example.com")).text(), /no pledge found/);
 });
 console.log("\nAll tests passed.");
