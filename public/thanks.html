@@ -29,7 +29,7 @@
 <p><span class="big" id="refn">0</span> people have joined through your link.</p></div>
 <div class="panel" id="repsPanel"><h2>Pray for your members of Congress</h2>
 <p>Look up the two senators and the representative who serve you, and pray for each of them by name. Both official lookups take about ten seconds.</p>
-<p><a class="btn" href="https://www.senate.gov/senators/senators-contact.htm" target="_blank" rel="noopener">Find your senators</a> <a class="btn" href="https://www.house.gov/representatives/find-your-representative" target="_blank" rel="noopener">Find your representative</a></p>
+<p><a class="btn" href="https://www.senate.gov/senators/senators-contact.htm" target="_blank" rel="noopener">Find your senators</a> <a class="btn" id="houseLink" href="https://www.house.gov/representatives/find-your-representative" target="_blank" rel="noopener">Find your representative</a></p>
 <p style="font-size:13px;color:#5b6573">These are the official Senate and House sites. A new Congress is sworn in on January 3, so some seats will change hands that day. Until then, these lookups may still show members who are leaving. Please check again after January 3 to pray for your new members by name. If you chose reminders, we'll remind you in our thank-you email.</p></div>
 <div class="panel"><h2>Check your email</h2><p>We just sent a confirmation. If you don't see it, check your Junk or Spam folder and add support@onenationprays.org to your contacts so the reminders reach you.</p></div>
 </div>
@@ -42,6 +42,7 @@
   var msg="I just pledged to pray for our country on Sunday, January 3, 2027, the day the new Congress is sworn in. All faiths welcome, nonpartisan. Will you join me? ";
   document.getElementById("lnk").value=url;
   var enc=encodeURIComponent;
+  try{var z=sessionStorage.getItem("onp_zip");if(/^\d{5}$/.test(z||""))document.getElementById("houseLink").href="https://ziplook.house.gov/htbin/findrep_house?ZIP="+z}catch(e){}
   document.getElementById("sms").href="sms:?&body="+enc(msg+url);
   var subj="Will you pray with me on January 3?",body="Hi,\n\n"+msg+"\n\n"+url+"\n\nIt takes a minute to sign up, and we'll all pray at noon ET.\n";
   document.getElementById("mail").href="mailto:?subject="+enc(subj)+"&body="+enc(body);
