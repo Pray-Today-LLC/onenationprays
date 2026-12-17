@@ -26,7 +26,7 @@ export async function runCampaigns({ budgetMs = 24_000 } = {}) {
       const batch = [], hs = [];
       recs.forEach((r, j) => {
         if (!r) return;
-        if (r.unsub) { hs.push(chunk[j]); return; } // mark so we skip next time, send nothing
+        if (r.unsub || r.reminders === false) { hs.push(chunk[j]); return; } // unsubscribed or opted out of reminders: mark so we skip next time, send nothing
         batch.push(c.build(r, chunk[j], ctx));
         hs.push(chunk[j]);
       });
